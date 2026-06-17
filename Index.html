@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <style>
+    :root{
+      --primary:#1a73e8;
+      --primary-dark:#1558b0;
+      --success:#1e8e3e;
+      --error:#d93025;
+      --bg:#f4f6f8;
+      --card-bg:#ffffff;
+      --text:#202124;
+      --muted:#5f6368;
+      --border:#dadce0;
+    }
+    *{box-sizing:border-box;}
+    html,body{
+      margin:0;padding:0;background:var(--bg);color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .screen{min-height:100vh;}
+
+    /* ---------- LOGIN ---------- */
+    #loginScreen{
+      display:flex;align-items:center;justify-content:center;
+      padding:24px;min-height:100vh;
+      background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+    }
+    .login-card{
+      background:var(--card-bg);border-radius:14px;padding:32px 28px;
+      width:100%;max-width:380px;box-shadow:0 12px 32px rgba(0,0,0,0.25);
+    }
+    .login-card h1{margin:0 0 4px;font-size:24px;text-align:center;}
+    .login-card .subtitle{margin:0 0 24px;text-align:center;color:var(--muted);font-size:14px;}
+    .login-card label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px;}
+    .login-card input{
+      width:100%;padding:14px;font-size:16px;border:1.5px solid var(--border);
+      border-radius:8px;outline:none;
+    }
+    .login-card input:focus{border-color:var(--primary);}
+    .btn-primary{
+      width:100%;margin-top:22px;padding:15px;font-size:16px;font-weight:600;
+      background:var(--primary);color:#fff;border:none;border-radius:8px;cursor:pointer;
+    }
+    .btn-primary:active{background:var(--primary-dark);}
+    .error-msg{
+      background:#fce8e6;color:var(--error);padding:10px 12px;border-radius:8px;
+      font-size:14px;margin-bottom:6px;
+    }
+
+    /* ---------- APP HEADER ---------- */
+    .app-header{
+      position:sticky;top:0;z-index:50;
+      display:flex;align-items:center;justify-content:space-between;
+      background:var(--primary);color:#fff;padding:12px 16px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.15);flex-wrap:wrap;gap:8px;
+    }
+    .header-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+    .app-title{font-weight:700;font-size:17px;}
+    .header-user{font-size:14px;background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:16px;}
+    .header-right{display:flex;align-items:center;gap:12px;}
+    .header-clock{font-size:12px;opacity:0.9;white-space:nowrap;}
+    .btn-logout{
+      background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.5);
+      padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+    }
+    .btn-logout:active{background:rgba(255,255,255,0.35);}
+
+    /* ---------- CONTENT ---------- */
+    .content{max-width:560px;margin:0 auto;padding:16px;padding-bottom:60px;}
+    .card{
+      background:var(--card-bg);border-radius:12px;padding:18px;margin-bottom:16px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.08);
+    }
+    .card h2{margin:0 0 12px;font-size:16px;}
+    label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.3px;}
+    .row-input{display:flex;gap:8px;}
+    .row-input input{flex:1;}
+    input[type="text"], input[type="number"]{
+      width:100%;padding:14px;font-size:17px;border:1.5px solid var(--border);
+      border-radius:8px;outline:none;background:#fff;
+    }
+    input:focus{border-color:var(--primary);}
+    .qty-input{font-size:22px;font-weight:700;text-align:center;}
+    .btn-secondary{
+      background:#fff;border:1.5px solid var(--primary);color:var(--primary);
+      border-radius:8px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;
+    }
+    .btn-secondary:active{background:#e8f0fe;}
+    .submit-btn{margin-top:22px;font-size:17px;padding:17px;}
+
+    /* ---------- AUTOCOMPLETE ---------- */
+    .autocomplete-wrap{position:relative;}
+    .dropdown{
+      display:none;position:absolute;top:100%;left:0;right:0;
+      background:#fff;border:1.5px solid var(--border);border-radius:8px;
+      max-height:280px;overflow-y:auto;z-index:30;margin-top:4px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.15);
+    }
+    .dd-item{
+      display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;
+      border-bottom:1px solid #f1f1f1;
+    }
+    .dd-item:last-child{border-bottom:none;}
+    .dd-item:hover, .dd-item:active{background:#f4f6f8;}
+    .dd-item img{width:36px;height:36px;border-radius:6px;object-fit:cover;background:#eee;flex-shrink:0;}
+    .dd-item span{font-size:15px;}
+    .dd-empty{padding:14px;color:var(--muted);font-size:14px;}
+
+    /* ---------- IMAGE PREVIEW ---------- */
+    .image-preview-wrap{margin-top:14px;text-align:center;}
+    .image-preview-wrap img{
+      max-width:100%;max-height:240px;border-radius:10px;border:1px solid var(--border);
+      background:#fafafa;object-fit:contain;
+    }
+    .selected-sku-label{margin-top:6px;font-weight:700;font-size:14px;color:var(--primary);}
+
+    /* ---------- HISTORY ---------- */
+    .history-list{display:flex;flex-direction:column;gap:10px;}
+    .history-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px;}
+    .history-item{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:8px;}
+    .history-item img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#eee;flex-shrink:0;}
+    .history-details{flex:1;min-width:0;}
+    .history-sku{font-weight:700;font-size:14px;}
+    .history-meta{font-size:12px;color:var(--muted);}
+    .history-time{font-size:11px;color:#9aa0a6;margin-top:2px;}
+
+    /* ---------- TOAST ---------- */
+    .toast{
+      position:fixed;bottom:-80px;left:16px;right:16px;max-width:560px;margin:0 auto;
+      padding:14px 18px;border-radius:10px;color:#fff;font-size:14px;font-weight:600;
+      text-align:center;z-index:200;transition:bottom 0.25s ease;box-shadow:0 6px 16px rgba(0,0,0,0.2);
+    }
+    .toast.show{bottom:20px;}
+    .toast-success{background:var(--success);}
+    .toast-error{background:var(--error);}
+
+    /* ---------- MODAL (Scanner) ---------- */
+    .modal{
+      position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;
+      display:flex;align-items:center;justify-content:center;padding:16px;
+    }
+    .modal-content{background:#fff;border-radius:12px;width:100%;max-width:420px;overflow:hidden;}
+    .modal-header{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+      background:var(--primary);color:#fff;font-weight:700;
+    }
+    .btn-close{background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;}
+    #qrReader{width:100%;min-height:280px;}
+
+    /* ---------- LOADING ---------- */
+    .loading-overlay{
+      position:fixed;inset:0;background:rgba(255,255,255,0.6);z-index:400;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .spinner{
+      width:42px;height:42px;border:4px solid var(--border);border-top-color:var(--primary);
+      border-radius:50%;animation:spin 0.8s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    @media (min-width:600px){
+      .content{padding:24px;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="screen">
+    <div class="login-card">
+      <h1>📦 Warehouse Inward</h1>
+      <p class="subtitle">Sign in to continue</p>
+      <div id="loginError" class="error-msg" style="display:none;"></div>
+      <label>Username</label>
+      <input id="loginUsername" type="text" autocomplete="username" placeholder="Enter username">
+      <label>Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+      <button id="loginBtn" class="btn-primary">Login</button>
+    </div>
+  </div>
+
+  <!-- ==================== APP SCREEN ==================== -->
+  <div id="appScreen" class="screen" style="display:none;">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="app-title">📦 Inward Entry</div>
+        <div class="header-user">👤 <span id="headerUsername"></span></div>
+      </div>
+      <div class="header-right">
+        <div id="headerClock" class="header-clock"></div>
+        <button id="logoutBtn" class="btn-logout">Logout</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <section class="card">
+        <label>Bin Number</label>
+        <div class="row-input">
+          <input id="binNumber" type="text" placeholder="Scan or enter bin number">
+          <button id="scanBinBtn" class="btn-secondary" type="button">📷 Scan</button>
+        </div>
+
+        <label>SKU</label>
+        <div class="autocomplete-wrap">
+          <div class="row-input">
+            <input id="skuInput" type="text" placeholder="Type SKU or scan barcode" autocomplete="off">
+            <button id="scanSkuBtn" class="btn-secondary" type="button">📷 Scan</button>
+          </div>
+          <div id="skuDropdown" class="dropdown"></div>
+        </div>
+
+        <div id="imagePreviewWrap" class="image-preview-wrap" style="display:none;">
+          <img id="imagePreview" src="" alt="Product Image">
+          <div id="selectedSkuLabel" class="selected-sku-label"></div>
+        </div>
+
+        <label>Quantity</label>
+        <input id="quantityInput" type="number" min="1" step="1" placeholder="0" class="qty-input">
+
+        <button id="submitBtn" class="btn-primary submit-btn" type="button">✅ Submit Inward Entry</button>
+      </section>
+
+      <section class="card">
+        <h2>My Last 10 Entries</h2>
+        <div id="historyList" class="history-list">
+          <div class="history-empty">No entries yet.</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== SCANNER MODAL ==================== -->
+  <div id="scannerModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="scannerTitle">Scan Code</span>
+        <button id="closeScannerBtn" class="btn-close" type="button">✕</button>
+      </div>
+      <div id="qrReader"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="spinner"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>
+  (function(){
+    var TOKEN_KEY = 'inward_token';
+    var USER_KEY  = 'inward_username';
+
+    var token = sessionStorage.getItem(TOKEN_KEY);
+    var username = sessionStorage.getItem(USER_KEY);
+    var products = [];
+    var selectedProduct = null;
+    var html5QrCode = null;
+    var scanTarget = null; // 'bin' or 'sku'
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    function init(){
+      startClock();
+      bindEvents();
+      if (token) {
+        showLoading(true);
+        google.script.run
+          .withSuccessHandler(onSessionChecked)
+          .withFailureHandler(onSessionInvalid)
+          .validateSession(token);
+      } else {
+        showLogin();
+      }
+    }
+
+    function onSessionChecked(res){
+      showLoading(false);
+      if (res && res.valid) {
+        username = res.username;
+        sessionStorage.setItem(USER_KEY, username);
+        showApp();
+      } else {
+        clearSession();
+        showLogin();
+      }
+    }
+    function onSessionInvalid(){
+      showLoading(false);
+      clearSession();
+      showLogin();
+    }
+
+    function bindEvents(){
+      document.getElementById('loginBtn').addEventListener('click', doLogin);
+      document.getElementById('loginPassword').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
+      document.getElementById('loginUsername').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
+      document.getElementById('logoutBtn').addEventListener('click', doLogout);
+
+      document.getElementById('scanBinBtn').addEventListener('click', function(){ openScanner('bin'); });
+      document.getElementById('scanSkuBtn').addEventListener('click', function(){ openScanner('sku'); });
+      document.getElementById('closeScannerBtn').addEventListener('click', closeScanner);
+
+      document.getElementById('skuInput').addEventListener('input', onSkuTyped);
+      document.getElementById('skuInput').addEventListener('focus', onSkuTyped);
+
+      document.getElementById('submitBtn').addEventListener('click', doSubmit);
+
+      document.addEventListener('click', function(e){
+        var wrap = document.querySelector('.autocomplete-wrap');
+        if (wrap && !wrap.contains(e.target)) hideDropdown();
+      });
+    }
+
+    /* ---------------- LOGIN / LOGOUT ---------------- */
+
+    function doLogin(){
+      var u = document.getElementById('loginUsername').value;
+      var p = document.getElementById('loginPassword').value;
+      hideLoginError();
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(function(res){
+          showLoading(false);
+          if (res.success) {
+            token = res.token; username = res.username;
+            sessionStorage.setItem(TOKEN_KEY, token);
+            sessionStorage.setItem(USER_KEY, username);
+            document.getElementById('loginPassword').value = '';
+            showApp();
+          } else {
+            showLoginError(res.message || 'Invalid username or password.');
+          }
+        })
+        .withFailureHandler(function(){
+          showLoading(false);
+          showLoginError('Login failed. Please try again.');
+        })
+        .authenticateUser(u, p);
+    }
+
+    function doLogout(){
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(function(){ showLoading(false); clearSession(); showLogin(); })
+        .withFailureHandler(function(){ showLoading(false); clearSession(); showLogin(); })
+        .logoutUser(token);
+    }
+
+    function clearSession(){
+      token = null; username = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(USER_KEY);
+    }
+
+    function showLogin(){
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function showApp(){
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'block';
+      document.getElementById('headerUsername').textContent = username;
+      loadProducts();
+      loadHistory();
+    }
+
+    /* ---------------- DATA LOADING ---------------- */
+
+    function loadProducts(){
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(function(list){ showLoading(false); products = list || []; })
+        .withFailureHandler(handleServerError)
+        .getProductList(token);
+    }
+
+    function loadHistory(){
+      google.script.run
+        .withSuccessHandler(renderHistory)
+        .withFailureHandler(function(){})
+        .getUserHistory(token);
+    }
+
+    function renderHistory(rows){
+      var el = document.getElementById('historyList');
+      if (!rows || rows.length === 0) { el.innerHTML = '<div class="history-empty">No entries yet.</div>'; return; }
+      var html = '';
+      rows.forEach(function(r){
+        html += '<div class="history-item">'
+          + '<img src="' + escapeHtml(r.image || '') + '" onerror="this.style.visibility=\'hidden\'">'
+          + '<div class="history-details">'
+          +   '<div class="history-sku">' + escapeHtml(r.sku) + '</div>'
+          +   '<div class="history-meta">Bin: ' + escapeHtml(r.binNumber) + ' &nbsp;|&nbsp; Qty: ' + escapeHtml(String(r.quantity)) + '</div>'
+          +   '<div class="history-time">' + escapeHtml(r.timestamp) + '</div>'
+          + '</div></div>';
+      });
+      el.innerHTML = html;
+    }
+
+    /* ---------------- AUTOCOMPLETE ---------------- */
+
+    function onSkuTyped(){
+      var q = document.getElementById('skuInput').value.trim().toLowerCase();
+      if (!q) { hideDropdown(); return; }
+      var matches = products.filter(function(p){ return p.sku.toLowerCase().indexOf(q) !== -1; }).slice(0, 30);
+      renderDropdown(matches);
+    }
+
+    function renderDropdown(matches){
+      var dd = document.getElementById('skuDropdown');
+      if (matches.length === 0) { dd.innerHTML = '<div class="dd-empty">No matching SKU</div>'; dd.style.display = 'block'; return; }
+      var html = '';
+      matches.forEach(function(p){
+        html += '<div class="dd-item" data-sku="' + escapeHtml(p.sku) + '" data-img="' + escapeHtml(p.image) + '">'
+          + '<img src="' + escapeHtml(p.image) + '" onerror="this.style.visibility=\'hidden\'">'
+          + '<span>' + escapeHtml(p.sku) + '</span></div>';
+      });
+      dd.innerHTML = html;
+      dd.style.display = 'block';
+      Array.prototype.forEach.call(dd.querySelectorAll('.dd-item'), function(item){
+        item.addEventListener('click', function(){
+          selectSku(item.getAttribute('data-sku'), item.getAttribute('data-img'));
+        });
+      });
+    }
+
+    function hideDropdown(){
+      var dd = document.getElementById('skuDropdown');
+      dd.style.display = 'none'; dd.innerHTML = '';
+    }
+
+    function selectSku(sku, img){
+      selectedProduct = { sku: sku, image: img };
+      document.getElementById('skuInput').value = sku;
+      hideDropdown();
+      var wrap = document.getElementById('imagePreviewWrap');
+      var imgEl = document.getElementById('imagePreview');
+      if (img) { imgEl.src = img; imgEl.style.display = 'block'; }
+      else { imgEl.style.display = 'none'; }
+      document.getElementById('selectedSkuLabel').textContent = sku;
+      wrap.style.display = 'block';
+    }
+
+    /* ---------------- SCANNER ---------------- */
+
+    function openScanner(target){
+      scanTarget = target;
+      document.getElementById('scannerTitle').textContent = target === 'bin' ? 'Scan Bin QR Code' : 'Scan SKU Barcode';
+      document.getElementById('scannerModal').style.display = 'flex';
+      html5QrCode = new Html5Qrcode("qrReader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 220 },
+        onScanSuccess,
+        function(){ /* ignore per-frame decode errors */ }
+      ).catch(function(err){
+        showToast('Camera not available: ' + err, true);
+        closeScanner();
+      });
+    }
+
+    function onScanSuccess(decodedText){
+      var text = (decodedText || '').trim();
+      if (scanTarget === 'bin') {
+        document.getElementById('binNumber').value = text;
+      } else if (scanTarget === 'sku') {
+        document.getElementById('skuInput').value = text;
+        onSkuTyped();
+        var exact = products.filter(function(p){ return p.sku.toLowerCase() === text.toLowerCase(); })[0];
+        if (exact) selectSku(exact.sku, exact.image);
+      }
+      closeScanner();
+    }
+
+    function closeScanner(){
+      if (html5QrCode) {
+        html5QrCode.stop().then(function(){ html5QrCode.clear(); }).catch(function(){});
+      }
+      document.getElementById('scannerModal').style.display = 'none';
+    }
+
+    /* ---------------- SUBMIT ---------------- */
+
+    function doSubmit(){
+      var bin = document.getElementById('binNumber').value.trim();
+      var sku = document.getElementById('skuInput').value.trim();
+      var qty = document.getElementById('quantityInput').value;
+
+      if (!bin) { showToast('Please scan or enter Bin Number.', true); return; }
+      if (!selectedProduct || selectedProduct.sku !== sku) { showToast('Please select a valid SKU from the list.', true); return; }
+      if (!qty || parseInt(qty, 10) <= 0) { showToast('Please enter a valid quantity.', true); return; }
+
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(function(){
+          showLoading(false);
+          showToast('✅ Inward Entry Saved Successfully', false);
+          clearForm();
+          loadHistory();
+        })
+        .withFailureHandler(function(err){ showLoading(false); handleServerError(err); })
+        .submitInward(token, bin, sku, qty, selectedProduct.image);
+    }
+
+    function clearForm(){
+      document.getElementById('binNumber').value = '';
+      document.getElementById('skuInput').value = '';
+      document.getElementById('quantityInput').value = '';
+      document.getElementById('imagePreviewWrap').style.display = 'none';
+      selectedProduct = null;
+      hideDropdown();
+    }
+
+    /* ---------------- HELPERS ---------------- */
+
+    function handleServerError(err){
+      var msg = (err && err.message) ? err.message : String(err);
+      if (msg.indexOf('SESSION_EXPIRED') !== -1) {
+        clearSession();
+        showLogin();
+        showLoginError('Session expired. Please log in again.');
+      } else {
+        showToast(msg, true);
+      }
+    }
+
+    function showToast(msg, isError){
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + (isError ? 'toast-error' : 'toast-success');
+      setTimeout(function(){ t.className = 'toast'; }, 3000);
+    }
+
+    function showLoginError(msg){
+      var el = document.getElementById('loginError');
+      el.textContent = msg; el.style.display = 'block';
+    }
+    function hideLoginError(){
+      document.getElementById('loginError').style.display = 'none';
+    }
+
+    function showLoading(show){
+      document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+    }
+
+    function startClock(){
+      function tick(){
+        var now = new Date();
+        document.getElementById('headerClock').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function escapeHtml(str){
+      return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

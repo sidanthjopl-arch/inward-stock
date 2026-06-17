@@ -1,0 +1,36 @@
+name: Deploy to Apps Script
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}   # lets you trigger a deploy manually from the Actions tab
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install clasp
+        run: npm install -g @google/clasp
+
+      - name: Restore clasp credentials
+        run: echo '${{ secrets.CLASPRC_JSON }}' > ~/.clasprc.json
+
+      - name: Write .clasp.json
+        run: echo '{"scriptId":"${{ secrets.SCRIPT_ID }}","rootDir":"src"}' > .clasp.json
+
+      - name: Push source to Apps Script
+        run: clasp push --force
+
+      - name: Update the live Web App deployment
+        run: |
+          clasp deploy \
+            --deploymentId "${{ secrets.DEPLOYMENT_ID }}" \
+            --description "Auto-deploy from GitHub: ${{ github.sha }}"
